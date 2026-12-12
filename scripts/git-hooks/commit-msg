@@ -3,33 +3,45 @@
 # Enable per clone: git config core.hooksPath scripts/git-hooks
 #
 # House format (matches the history since the vim-opts/which-key commits):
-#   type(scope): imperative subject, <= 72 chars, no trailing period
+#   type(scope): imperative subject, <= 72 characters, no trailing period
 #   <blank>
 #   * one bullet per line, no wrap, no trailing period
 #   [<blank> Trailer-Key: value ...]
 # Normalization is idempotent: "-"/"+" markers become "*", indented continuation lines join their bullet,
-# blank lines between bullets and trailing whitespace go. Comment lines (#) and everything below the
-# scissors line are kept verbatim after the message; git strips them afterwards.
+# blank lines between bullets and trailing whitespace go. Comment lines and everything below the scissors
+# line are kept verbatim after the message; git strips them afterwards. Git-generated subjects (merge,
+# revert, fixup!/squash!/amend!) and empty messages pass untouched.
 set -eu
 msg=$1
 tmp=$msg.fmt.$$
 trap 'rm -f "$tmp"' EXIT
 
-awk '
+# core.commentChar "auto" picks a character at commit time that the hook cannot see; assume "#" then.
+cc=$(git config core.commentChar || :)
+case $cc in "" | auto) cc="#" ;; esac
+
+subject=$(awk -v cc="$cc" 'substr($0, 1, length(cc)) != cc && NF { print; exit }' "$msg")
+case $subject in "" | "Merge "* | "Revert "* | "fixup! "* | "squash! "* | "amend! "*) exit 0 ;; esac
+
+awk -v cc="$cc" '
 function flush() {
 	if (cur == "") return
 	if (cur ~ /[^.]\.$/) cur = substr(cur, 1, length(cur) - 1)
 	body[++n] = cur
 	cur = ""
 }
-scissors || /^# -+ >8 -+$/ { scissors = 1; tail = tail $0 "\n"; next }
-/^#/ { tail = tail $0 "\n"; next }
+scissors || $0 == cc " ------------------------ >8 ------------------------" { scissors = 1; tail = tail $0 "\n"; next }
+substr($0, 1, length(cc)) == cc { tail = tail $0 "\n"; next }
 { sub(/[ \t]+$/, "") }
 subject == "" { if ($0 != "") subject = $0; next }
 /^[-*+][ \t]+/ { flush(); sub(/^[-*+][ \t]+/, ""); cur = "* " $0; next }
 /^[ \t]+[^ \t]/ && cur != "" { sub(/^[ \t]+/, ""); cur = cur " " $0; next }
 /^$/ { flush(); if (n && body[n] != "" && body[n] !~ /^\* /) body[++n] = ""; next }
-{ flush(); if (n && body[n] ~ /^\* / && $0 ~ /^[A-Za-z0-9-]+: /) body[++n] = ""; body[++n] = $0 }
+{
+	flush()
+	if (n && body[n] ~ /^\* / && $0 ~ /^(([A-Za-z0-9-]+|BREAKING CHANGE): |\(cherry picked from commit )/) body[++n] = ""
+	body[++n] = $0
+}
 END {
 	flush()
 	while (n && body[n] == "") n--
@@ -40,19 +52,24 @@ END {
 }' "$msg" >"$tmp"
 cat "$tmp" >"$msg"
 
-awk '
+status=0
+if [ "$(printf '%s' "$subject" | LC_ALL=C.UTF-8 wc -m)" -gt 72 ]; then
+	printf 'commit-msg: subject longer than 72 characters\n  %s\n' "$subject" >&2
+	status=1
+fi
+awk -v cc="$cc" '
 function fail(why) { printf "commit-msg: %s\n  %s\n", why, $0 >"/dev/stderr"; bad = 1 }
-/^# -+ >8 -+$/ { exit }
-/^#/ { next }
+$0 == cc " ------------------------ >8 ------------------------" { exit }
+substr($0, 1, length(cc)) == cc { next }
+index($0, "—") { fail("em dash") }
 NR == 1 {
-	if ($0 ~ /^(Merge|Revert|fixup!|squash!|amend!) /) { skip = 1; exit }
 	if ($0 !~ /^(build|chore|ci|docs|feat|fix|perf|refactor|revert|style|test)(\([a-z0-9._\/-]+\))?!?: [^ ]/)
 		fail("subject must be type(scope): description")
-	if (length($0) > 72) fail("subject longer than 72 characters")
 	if ($0 ~ /\.$/) fail("subject ends with a period")
 	next
 }
-NR == 2 && $0 != "" { fail("second line must be blank") }
-NR > 2 && $0 != "" && $0 !~ /^\* [^ ]/ && $0 !~ /^[A-Za-z0-9-]+: / { fail("body lines must be \"* \" bullets or trailers") }
-index($0, "—") { fail("em dash") }
-END { exit bad }' "$msg"
+$0 != "" && $0 !~ /^\* [^ ]/ && $0 !~ /^([A-Za-z0-9-]+|BREAKING CHANGE): / && $0 !~ /^\(cherry picked from commit [0-9a-f]+\)$/ {
+	fail("body lines must be \"* \" bullets or trailers")
+}
+END { exit bad }' "$msg" || status=1
+exit $status
