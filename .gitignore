@@ -25,3 +25,5 @@ Desktop.ini
 
 # Caches
 .cache/
+__pycache__/
+*.pyc

@@ -22,25 +22,8 @@ return {
 			end,
 		})
 
-		-- Async and a no-op for installed parsers; covers the languages with configured LSP servers.
-		require("nvim-treesitter").install({
-			"bash",
-			"c",
-			"ca65",
-			"cpp",
-			"go",
-			"html",
-			"javascript",
-			"json",
-			"latex",
-			"lua",
-			"python",
-			"rust",
-			"tsx",
-			"typescript",
-			"yaml",
-			"zig",
-		})
+		-- Async and a no-op for installed parsers; the list is shared with scripts/nvim-install.
+		require("nvim-treesitter").install(require("config.treesitter_parsers"))
 
 		-- Highlight every buffer whose language has an installed parser.
 		vim.api.nvim_create_autocmd("FileType", {

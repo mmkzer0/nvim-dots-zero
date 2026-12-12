@@ -12,14 +12,17 @@ Language servers, linters and most formatters install through Mason on first use
 
 ## Install
 
-The config lives in `nvim/`. Copy or link it to `~/.config/nvim`, then start Neovim once: lazy.nvim bootstraps itself, installs the plugins pinned in `lazy-lock.json`, and nvim-treesitter builds the parser set.
+The config lives in `nvim/` and is symlinked into place, so the repository worktree is the live config.
 
 ```bash
 git clone https://github.com/<user>/nvim-dots-zero.git
-ln -s "$PWD/nvim-dots-zero/nvim" ~/.config/nvim   # or: nvim-dots-zero/scripts/nvim-sync deploy --apply
+ln -s "$PWD/nvim-dots-zero/nvim" ~/.config/nvim
+nvim-dots-zero/scripts/nvim-install
 ```
 
-`scripts/nvim-sync` compares and copies files between the repo and `~/.config/nvim` (`status`, `deploy`, `collect`; dry-run unless `--apply`). It never deletes, so files removed from the repo stay behind in `~/.config/nvim` and keep loading. After deploying over a pre-2026-12-12 copy, delete `lua/{vim-opts,keybinds,plugin,filetype,lsplog,diagnostics,theme}.lua`, `lua/plugins/{ca65,none-ls,tabby}.lua` and `queries/ca65/highlights.scm` there, then run `:Lazy restore` and `:Lazy clean`.
+`scripts/nvim-install` checks `nvim`, `git`, `cc` and `tree-sitter` (>= 0.26.1), runs `:Lazy! restore` and waits for the parsers listed in `nvim/lua/config/treesitter_parsers.lua`. It is idempotent and exits non-zero on failure; `--check-only` prints the environment without changing anything.
+
+Because the symlink points into the repository, every edit in the working tree is immediately the live config. Finish or revert experiments before starting Neovim; for half-finished work use `git worktree add` or run Neovim with `XDG_CONFIG_HOME` pointing at an archive copy. `scripts/nvim-sync` is the old copy-based tool, kept for reference only and scheduled for removal; it is not part of the setup.
 
 ## Layout
 
@@ -34,7 +37,8 @@ nvim/
     │   ├── filetype.lua ca65 detection for *.s / *.asm, builtin detector otherwise
     │   ├── lazy.lua     lazy.nvim setup; every spec is lazy by default
     │   ├── keymaps.lua  editor mappings, LSP mappings on LspAttach
-    │   └── lsp.lua      LSP log level, :LspLogTrim, diagnostic display
+    │   ├── lsp.lua      LSP log level, :LspLogTrim, diagnostic display
+    │   └── treesitter_parsers.lua  parser list shared with scripts/nvim-install
     └── plugins/         one lazy.nvim spec per file
 ```
 
@@ -51,7 +55,7 @@ Every spec is lazy (`defaults.lazy = true`), so a new spec needs a trigger (`eve
 | Syntax | nvim-treesitter (main) | includes a ca65 parser built from buckynbrocko/tree-sitter-ca65 |
 | Navigation | telescope, neo-tree | `<C-f>` files, `<C-g>` grep, `<C-t>` tree |
 | Debugging | nvim-dap, dap-ui, dap-go | `<leader>dt` breakpoint, `<leader>dc` continue |
-| UI | tokyonight, lualine, bufferline, which-key, alpha, render-markdown | catppuccin stays installed as a dormant alternative |
+| UI | tokyonight, lualine, bufferline, which-key, alpha, render-markdown | catppuccin stays installed as a dormant alternative; `<leader>mr` toggles markdown rendering, `<leader>mp` previews |
 | Database | nvim-dbee | `:Dbee` |
 
 ## Contributing

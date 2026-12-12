@@ -1,0 +1,121 @@
+#!/usr/bin/env python3
+"""Idempotent bootstrap for the symlinked Neovim config.
+
+Checks host tools, restores the pinned plugins, and waits until every parser
+listed in nvim/lua/config/treesitter_parsers.lua is installed.
+"""
+
+from __future__ import annotations
+
+import argparse
+import os
+import re
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parent.parent
+NVIM = REPO / "nvim"
+MIN_TS = (0, 26, 1)
+
+
+def fail(message: str) -> int:
+    print(f"nvim-install: {message}", file=sys.stderr)
+    return 1
+
+
+def output(argv: list[str]) -> str:
+    result = subprocess.run(argv, capture_output=True, text=True, timeout=60)
+    return (result.stdout or "") + (result.stderr or "")
+
+
+def version(argv: list[str], pattern: str) -> tuple[int, ...] | None:
+    match = re.search(pattern, output(argv))
+    if not match:
+        return None
+    return tuple(int(part) for part in match.groups())
+
+
+def run(argv: list[str], timeout: int) -> None:
+    print("+", " ".join(argv))
+    subprocess.run(argv, check=True, timeout=timeout)
+
+
+def parser_wait_lua(timeout_seconds: int) -> str:
+    return (
+        'local langs = require("config.treesitter_parsers"); '
+        'local dir = require("nvim-treesitter.config").get_install_dir("parser"); '
+        "local function missing() "
+        "local out = {}; "
+        "for _, lang in ipairs(langs) do "
+        'if vim.fn.filereadable(dir .. "/" .. lang .. ".so") == 0 then out[#out + 1] = lang end '
+        "end; "
+        "return out "
+        "end; "
+        f"local ok = vim.wait({timeout_seconds * 1000}, function() return #missing() == 0 end, 1000); "
+        "if not ok then "
+        'io.stderr:write("nvim-install: missing parsers: " .. table.concat(missing(), ", ") .. "\\n"); '
+        'vim.cmd("cq 1") '
+        "end"
+    )
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--check-only", action="store_true", help="print the environment and exit")
+    parser.add_argument(
+        "--parsers-timeout",
+        type=int,
+        default=600,
+        help="seconds to wait for parsers (default: 600)",
+    )
+    args = parser.parse_args()
+
+    missing = [tool for tool in ("nvim", "git", "cc", "tree-sitter") if shutil.which(tool) is None]
+    if missing:
+        return fail("missing host tools: " + ", ".join(missing))
+
+    tree_sitter = version(["tree-sitter", "--version"], r"(\d+)\.(\d+)\.(\d+)")
+    if tree_sitter is None:
+        return fail("cannot parse `tree-sitter --version`")
+    if tree_sitter < MIN_TS:
+        return fail(
+            f"tree-sitter {'.'.join(map(str, tree_sitter))} is older than "
+            f"{'.'.join(map(str, MIN_TS))}"
+        )
+
+    live = Path(os.environ.get("XDG_CONFIG_HOME", str(Path.home() / ".config"))) / "nvim"
+    nvim_version = version(["nvim", "--version"], r"NVIM v(\d+)\.(\d+)\.(\d+)")
+    print(f"repo:   {NVIM}")
+    print(f"live:   {live}" + (" (symlink)" if live.is_symlink() else " (not a symlink)"))
+    print(f"nvim:   {'.'.join(map(str, nvim_version)) if nvim_version else 'unknown'}")
+    print(f"ts-cli: {'.'.join(map(str, tree_sitter))}")
+
+    if args.check_only:
+        return 0
+
+    if not (NVIM / "init.lua").is_file():
+        return fail(f"{NVIM}/init.lua not found")
+    if not live.exists():
+        return fail(f"{live} does not exist; create it with: ln -s {NVIM} {live}")
+    if live.resolve() != NVIM.resolve():
+        return fail(f"{live} does not resolve to {NVIM}; this script expects the symlinked setup")
+
+    try:
+        run(["nvim", "--headless", "+Lazy! restore", "+qa"], timeout=900)
+        run(
+            ["nvim", "--headless", "+lua " + parser_wait_lua(args.parsers_timeout), "+qa"],
+            timeout=args.parsers_timeout + 120,
+        )
+    except subprocess.CalledProcessError as exc:
+        return fail(f"command failed with exit code {exc.returncode}: {' '.join(exc.cmd)}")
+    except subprocess.TimeoutExpired:
+        return fail("timed out")
+
+    print("nvim-install: OK")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
