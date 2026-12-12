@@ -1,6 +1,6 @@
--- in-buffer markdown rendering: extmarks over the buffer, no external runtime.
--- Parsers used: markdown + markdown_inline (shipped with Neovim 0.13),
--- optional html/latex/yaml for comments, math and frontmatter.
+-- in-buffer markdown rendering: extmarks, no external runtime.
+-- `markdown`/`markdown_inline` ship with Neovim; `html`/`latex`/`yaml` come from
+-- the nvim-treesitter install list. Math conversion needs `latex2text` (pylatexenc) on PATH.
 
 return {
 	"MeanderingProgrammer/render-markdown.nvim",
