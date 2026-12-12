@@ -6,6 +6,10 @@ return {
 	"MeanderingProgrammer/render-markdown.nvim",
 	ft = "markdown",
 	dependencies = { "nvim-tree/nvim-web-devicons" },
+	keys = {
+		{ "<leader>mr", "<cmd>RenderMarkdown buf_toggle<CR>", ft = "markdown", desc = "Markdown Render Toggle" },
+		{ "<leader>mp", "<cmd>RenderMarkdown preview<CR>", ft = "markdown", desc = "Markdown Render Preview" },
+	},
 	---@module 'render-markdown'
 	---@type render.md.UserConfig
 	opts = {},
