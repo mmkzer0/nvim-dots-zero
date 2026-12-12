@@ -1,20 +1,20 @@
--- Setup vim-opts
+-- Entry point. Order matters: leader keys (vim-opts) before lazy.nvim builds key specs, filetype rules before
+-- the first buffer, and mason's bin dir on PATH before conform/none-ls resolve tool binaries, because
+-- mason.nvim itself only loads on demand.
 require("vim-opts")
-
--- Setup filetype detection
 require("filetype")
+vim.env.PATH = vim.fn.stdpath("data") .. "/mason/bin:" .. vim.env.PATH
 
--- init.lua (top)
-vim.env.PATH = table.concat({
-	vim.fn.stdpath("data") .. "/mason/bin",
-	vim.env.PATH or "",
-}, ":")
-
--- Bootstrap lazy.nvim
 local lazypath = vim.fn.stdpath("data") .. "/lazy/lazy.nvim"
-if not (vim.uv or vim.loop).fs_stat(lazypath) then
-	local lazyrepo = "https://github.com/folke/lazy.nvim.git"
-	local out = vim.fn.system({ "git", "clone", "--filter=blob:none", "--branch=stable", lazyrepo, lazypath })
+if not vim.uv.fs_stat(lazypath) then
+	local out = vim.fn.system({
+		"git",
+		"clone",
+		"--filter=blob:none",
+		"--branch=stable",
+		"https://github.com/folke/lazy.nvim.git",
+		lazypath,
+	})
 	if vim.v.shell_error ~= 0 then
 		vim.api.nvim_echo({
 			{ "Failed to clone lazy.nvim:\n", "ErrorMsg" },
@@ -27,24 +27,7 @@ if not (vim.uv or vim.loop).fs_stat(lazypath) then
 end
 vim.opt.rtp:prepend(lazypath)
 
--- Setup lazy.nvim
 require("plugin")
-
--- Setup catppucchin
--- require("theme")
--- No longer used since offloading config to plugin file
-
--- Load keybinds from keybinds.lua
 require("keybinds")
-
--- Include lsp log config
 require("lsplog")
-
--- small diagnostics
 require("diagnostics")
-
--- (optional) CA65 treesitter parser, currently disabled (upstream repo 404)
--- local ok, parsers = pcall(require, "nvim-treesitter.parsers")
--- if ok then
---   -- TODO: add a working ca65 tree-sitter repo here
--- end
