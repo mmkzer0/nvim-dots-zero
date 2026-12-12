@@ -5,10 +5,12 @@
 # House format (matches the history since the vim-opts/which-key commits):
 #   type(scope): imperative subject, <= 72 characters, no trailing period
 #   <blank>
-#   * one bullet per line, no wrap, no trailing period
+#   * bullets wrapped at 72 characters,
+#     continuation lines indented by two spaces, no trailing period
 #   [<blank> Trailer-Key: value ...]
-# Normalization is idempotent: "-"/"+" markers become "*", indented continuation lines join their bullet,
-# blank lines between bullets and trailing whitespace go. Comment lines and everything below the scissors
+# Normalization is idempotent: "-"/"+" markers become "*", indented continuation lines join their bullet
+# and every bullet is re-wrapped (a single word longer than the width keeps its own line), blank lines
+# between bullets and trailing whitespace go. Comment lines and everything below the scissors
 # line are kept verbatim after the message; git strips them afterwards. Git-generated subjects (merge,
 # revert, fixup!/squash!/amend!) and empty messages pass untouched.
 set -eu
@@ -23,11 +25,26 @@ case $cc in "" | auto) cc="#" ;; esac
 subject=$(awk -v cc="$cc" 'substr($0, 1, length(cc)) != cc && NF { print; exit }' "$msg")
 case $subject in "" | "Merge "* | "Revert "* | "fixup! "* | "squash! "* | "amend! "*) exit 0 ;; esac
 
-awk -v cc="$cc" '
-function flush() {
+# Byte-oriented awk (LC_ALL=C) on every platform; clen() counts UTF-8 characters by skipping
+# continuation bytes, so the wrap is identical with BSD awk, gawk and mawk.
+LC_ALL=C awk -v cc="$cc" '
+BEGIN { utf8cont = "[\200-\277]" }
+function clen(s) { return length(s) - gsub(utf8cont, "", s) }
+function flush(   words, k, i, line, fresh, out) {
 	if (cur == "") return
 	if (cur ~ /[^.]\.$/) cur = substr(cur, 1, length(cur) - 1)
-	body[++n] = cur
+	k = split(substr(cur, 3), words, " ")
+	line = "*"
+	fresh = 1
+	for (i = 1; i <= k; i++) {
+		if (!fresh && clen(line) + 1 + clen(words[i]) > 72) {
+			out = out line "\n"
+			line = " "
+		}
+		line = line " " words[i]
+		fresh = 0
+	}
+	body[++n] = out line
 	cur = ""
 }
 scissors || $0 == cc " ------------------------ >8 ------------------------" { scissors = 1; tail = tail $0 "\n"; next }
@@ -68,8 +85,10 @@ NR == 1 {
 	if ($0 ~ /\.$/) fail("subject ends with a period")
 	next
 }
-$0 != "" && $0 !~ /^\* [^ ]/ && $0 !~ /^([A-Za-z0-9-]+|BREAKING CHANGE): / && $0 !~ /^\(cherry picked from commit [0-9a-f]+\)$/ {
-	fail("body lines must be \"* \" bullets or trailers")
-}
+/^\* [^ ]/ { bullet = 1; next }
+/^  [^ ]/ && bullet { next }
+{ bullet = 0 }
+$0 == "" || /^([A-Za-z0-9-]+|BREAKING CHANGE): / || /^\(cherry picked from commit [0-9a-f]+\)$/ { next }
+{ fail("body lines must be \"* \" bullets, their indented continuations or trailers") }
 END { exit bad }' "$msg" || status=1
 exit $status
