@@ -16,10 +16,10 @@ return {
 		formatters_by_ft = {
 			lua = { "stylua" },
 			python = { "black", "isort" }, -- or ruff_* if you prefer ruff
-			javascript = { "biome", "prettierd", "prettier" },
-			typescript = { "biome", "prettierd", "prettier" },
-			json = { "biome", "jq" },
-			yaml = { "prettierd", "prettier" },
+			javascript = { "biome", "prettierd", "prettier", stop_after_first = true },
+			typescript = { "biome", "prettierd", "prettier", stop_after_first = true },
+			json = { "biome", "jq", stop_after_first = true },
+			yaml = { "prettierd", "prettier", stop_after_first = true },
 			sh = { "shfmt" },
 			c = { "clang-format" },
 			cpp = { "clang-format" },
