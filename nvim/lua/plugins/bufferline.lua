@@ -4,14 +4,15 @@ return {
 	version = "*",
 	event = "BufReadPre",
 	dependencies = { "nvim-tree/nvim-web-devicons" },
-	init = function()
-		-- Hover events only fire with mousemoveevent (:h bufferline-hover-events).
-		vim.o.mousemoveevent = true
-	end,
 	opts = {
 		options = {
 			diagnostics = "nvim_lsp",
 			hover = { enabled = true, reveal = { "close" } },
 		},
 	},
+	config = function(_, opts)
+		-- Hover events only fire with mousemoveevent (:h bufferline-hover-events).
+		vim.o.mousemoveevent = true
+		require("bufferline").setup(opts)
+	end,
 }
