@@ -13,9 +13,6 @@ vim.keymap.set({ "n", "v" }, "<leader>ca", vim.lsp.buf.code_action, { desc = "LS
 vim.keymap.set("n", "<leader>gd", vim.lsp.buf.definition, { desc = "LSP Go to Definition" })
 vim.keymap.set("n", "<leader>gr", vim.lsp.buf.references, { desc = "LSP Go to References" })
 
--- none-ls bindings
-vim.keymap.set("n", "<leader>gf", vim.lsp.buf.format, { desc = "LSP Format" })
-
 -- tabby bindings
 vim.g.tabby_keybinding_accept = "<C-l>"
 
