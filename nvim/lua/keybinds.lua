@@ -1,15 +1,19 @@
--- keybinds.lua
+-- Editor-wide mappings. Plugin mappings live in their spec's `keys` and double as lazy-load triggers:
+-- telescope (<C-f>, <C-g>, <leader>fb/fh/of), neo-tree (<C-t>), conform (<leader>gf), dap (<leader>dt/dc).
+-- Neovim's LSP defaults apply on attach as well: K hover, grr references, gra code action, grn rename.
 
--- setup keybinds
+vim.keymap.set("n", "<leader>n", "<cmd>new | only<cr>", { desc = "New buffer only" })
+vim.keymap.set("n", "<leader>tn", "<cmd>tabnew<cr>", { desc = "New tab" })
 
--- telescope bindings are managed in nvim/lua/plugins/telescope.lua
-
--- lsp bindings
-vim.keymap.set("n", "K", vim.lsp.buf.hover, { desc = "LSP Hover" })
-vim.keymap.set({ "n", "v" }, "<leader>ca", vim.lsp.buf.code_action, { desc = "LSP Code Action" })
-vim.keymap.set("n", "<leader>gd", vim.lsp.buf.definition, { desc = "LSP Go to Definition" })
-vim.keymap.set("n", "<leader>gr", vim.lsp.buf.references, { desc = "LSP Go to References" })
-
--- tabbing keybinds
-vim.keymap.set("n", "<leader>n", ":new | only<CR>", { noremap = true, silent = true, desc = "New buffer only" })
-vim.keymap.set("n", "<leader>tn", ":tabnew<CR>", { noremap = true, silent = true, desc = "New tab" })
+-- Buffer-local, so non-LSP buffers keep their own K (keywordprg) and never call into a missing client.
+vim.api.nvim_create_autocmd("LspAttach", {
+	group = vim.api.nvim_create_augroup("lsp_keymaps", { clear = true }),
+	callback = function(args)
+		local function map(mode, lhs, rhs, desc)
+			vim.keymap.set(mode, lhs, rhs, { buffer = args.buf, desc = desc })
+		end
+		map({ "n", "x" }, "<leader>ca", vim.lsp.buf.code_action, "LSP code action")
+		map("n", "<leader>gd", vim.lsp.buf.definition, "LSP definition")
+		map("n", "<leader>gr", vim.lsp.buf.references, "LSP references")
+	end,
+})
