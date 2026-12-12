@@ -22,7 +22,7 @@ nvim-dots-zero/scripts/nvim-install
 
 `scripts/nvim-install` checks `nvim`, `git`, `cc` and `tree-sitter` (>= 0.26.1), runs `:Lazy! restore` and waits for the parsers listed in `nvim/lua/config/treesitter_parsers.lua`. It is idempotent and exits non-zero on failure; `--check-only` prints the environment without changing anything.
 
-Because the symlink points into the repository, every edit in the working tree is immediately the live config. Finish or revert experiments before starting Neovim; for half-finished work use `git worktree add` or run Neovim with `XDG_CONFIG_HOME` pointing at an archive copy. `scripts/nvim-sync` is the old copy-based tool, kept for reference only and scheduled for removal; it is not part of the setup.
+Because the symlink points into the repository, every edit in the working tree is immediately the live config. Finish or revert experiments before starting Neovim; for half-finished work use `git worktree add` or run Neovim with `XDG_CONFIG_HOME` pointing at an archive copy. Copy-based syncing through `scripts/nvim-sync` was used before 2026-12-12; the symlink replaces it and the script was removed. The last version is recoverable with `git show 36664ed:scripts/nvim-sync`.
 
 ## Layout
 
