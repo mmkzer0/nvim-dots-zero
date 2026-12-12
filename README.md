@@ -8,7 +8,7 @@ My personal, modular Neovim config: Lua, [lazy.nvim](https://github.com/folke/la
 - `git`, `curl`, `tar`, a C compiler and [`tree-sitter-cli`](https://github.com/tree-sitter/tree-sitter/blob/master/crates/cli/README.md) 0.26.1 or newer (parsers are compiled locally)
 - A Nerd Font for icons
 
-Language servers, formatters and linters install through Mason on first use; nothing else is needed globally.
+Language servers, linters and most formatters install through Mason on first use. conform also calls `clang-format`, `rustfmt` and `prettier` when they are on `PATH` (system packages, rustup); they are not installed for you.
 
 ## Install
 
@@ -19,7 +19,7 @@ git clone https://github.com/<user>/nvim-dots-zero.git
 ln -s "$PWD/nvim-dots-zero/nvim" ~/.config/nvim   # or: nvim-dots-zero/scripts/nvim-sync deploy --apply
 ```
 
-`scripts/nvim-sync` compares and copies files between the repo and `~/.config/nvim` (`status`, `deploy`, `collect`; dry-run unless `--apply`). It never deletes, so files removed from the repo stay behind in `~/.config/nvim` and must be removed by hand.
+`scripts/nvim-sync` compares and copies files between the repo and `~/.config/nvim` (`status`, `deploy`, `collect`; dry-run unless `--apply`). It never deletes, so files removed from the repo stay behind in `~/.config/nvim` and keep loading. After deploying over a pre-2026-12-12 copy, delete `lua/{vim-opts,keybinds,plugin,filetype,lsplog,diagnostics,theme}.lua`, `lua/plugins/{ca65,none-ls,tabby}.lua` and `queries/ca65/highlights.scm` there, then run `:Lazy restore` and `:Lazy clean`.
 
 ## Layout
 
