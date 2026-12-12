@@ -12,7 +12,8 @@ return {
 	-- Mason ↔ LSP bridge (now auto-enables via vim.lsp.enable)
 	{
 		"mason-org/mason-lspconfig.nvim",
-		dependencies = { "neovim/nvim-lspconfig" },
+		event = { "BufReadPre", "BufNewFile" },
+		dependencies = { "mason-org/mason.nvim", "neovim/nvim-lspconfig" },
 		opts = {
 			-- install what you actually use
 			ensure_installed = {
