@@ -1,5 +1,6 @@
--- treesitter plugin
-
+-- Tree-sitter, main branch: the plugin only installs parsers and queries (needs tree-sitter-cli and a C
+-- compiler); highlighting is Neovim's own vim.treesitter.start, wired below. Eager, so the FileType
+-- autocmd exists before the first buffer.
 return {
 	"nvim-treesitter/nvim-treesitter",
 	branch = "main",

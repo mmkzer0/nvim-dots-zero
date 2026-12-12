@@ -1,5 +1,4 @@
--- alpha greeter config
-
+-- Start screen shown when nvim opens without a file; buttons are telescope pickers.
 return {
 	"goolord/alpha-nvim",
 	lazy = false,
