@@ -31,6 +31,7 @@ return {
 
 	{
 		"neovim/nvim-lspconfig",
+		dependencies = { "hrsh7th/cmp-nvim-lsp" },
 		config = function()
 			-- nvim-cmp completion capabilities for every server.
 			vim.lsp.config("*", { capabilities = require("cmp_nvim_lsp").default_capabilities() })
