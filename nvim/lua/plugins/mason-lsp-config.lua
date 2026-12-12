@@ -25,6 +25,7 @@ return {
 				"asm_lsp",
 				"zls",
 				"gopls",
+				"marksman", -- markdown
 				-- "hls",
 				"wasm_language_tools",
 				-- "jdtls",            -- see note about Java
