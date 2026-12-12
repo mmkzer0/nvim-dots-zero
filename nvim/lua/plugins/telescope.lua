@@ -1,60 +1,22 @@
--- telescope plugin
-
+-- Fuzzy finder. v0.2.x previews through vim.treesitter, so nvim-treesitter is no dependency.
+-- ui-select routes vim.ui.select (code actions, pickers of other plugins) through a dropdown.
 return {
-	{
-		"nvim-telescope/telescope.nvim",
-		version = "*",
-		cmd = "Telescope",
-		keys = {
-			{
-				"<C-f>",
-				function()
-					require("telescope.builtin").find_files()
-				end,
-				desc = "Telescope Find Files",
-			},
-			{
-				"<C-g>",
-				function()
-					require("telescope.builtin").live_grep()
-				end,
-				desc = "Telescope Live Grep",
-			},
-			{
-				"<leader>fb",
-				function()
-					require("telescope.builtin").buffers()
-				end,
-				desc = "Telescope Buffers",
-			},
-			{
-				"<leader>fh",
-				function()
-					require("telescope.builtin").help_tags()
-				end,
-				desc = "Telescope Help Tags",
-			},
-			{
-				"<leader>of",
-				function()
-					require("telescope.builtin").oldfiles()
-				end,
-				desc = "Telescope Old Files",
-			},
-		},
-		dependencies = {
-			"nvim-lua/plenary.nvim",
-			"nvim-telescope/telescope-ui-select.nvim",
-		},
-		config = function()
-			require("telescope").setup({
-				extensions = {
-					["ui-select"] = {
-						require("telescope.themes").get_dropdown({}),
-					},
-				},
-			})
-			require("telescope").load_extension("ui-select")
-		end,
+	"nvim-telescope/telescope.nvim",
+	version = "*",
+	cmd = "Telescope",
+	keys = {
+		{ "<C-f>", "<cmd>Telescope find_files<cr>", desc = "Find files" },
+		{ "<C-g>", "<cmd>Telescope live_grep<cr>", desc = "Live grep" },
+		{ "<leader>fb", "<cmd>Telescope buffers<cr>", desc = "Buffers" },
+		{ "<leader>fh", "<cmd>Telescope help_tags<cr>", desc = "Help tags" },
+		{ "<leader>of", "<cmd>Telescope oldfiles<cr>", desc = "Old files" },
 	},
+	dependencies = { "nvim-lua/plenary.nvim", "nvim-telescope/telescope-ui-select.nvim" },
+	config = function()
+		local telescope = require("telescope")
+		telescope.setup({
+			extensions = { ["ui-select"] = { require("telescope.themes").get_dropdown() } },
+		})
+		telescope.load_extension("ui-select")
+	end,
 }
