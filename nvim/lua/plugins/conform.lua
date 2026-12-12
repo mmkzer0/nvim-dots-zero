@@ -15,7 +15,7 @@ return {
 		end,
 		formatters_by_ft = {
 			lua = { "stylua" },
-			python = { "black", "isort" }, -- or ruff_* if you prefer ruff
+			python = { "isort", "black" },
 			javascript = { "biome", "prettierd", "prettier", stop_after_first = true },
 			typescript = { "biome", "prettierd", "prettier", stop_after_first = true },
 			json = { "biome", "jq", stop_after_first = true },
