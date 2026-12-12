@@ -39,7 +39,7 @@ return {
 	-- nvim-lspconfig: data-only; use vim.lsp.config/enable now
 	{
 		"neovim/nvim-lspconfig",
-		init = function()
+		config = function()
 			-- Advertise nvim-cmp capabilities to ALL servers
 			local cmp_caps = require("cmp_nvim_lsp").default_capabilities()
 			vim.lsp.config("*", { capabilities = cmp_caps }) -- wildcard applies to every server
