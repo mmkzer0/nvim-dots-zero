@@ -1,15 +1,10 @@
--- plugin.lua
--- setting up lazy.nvim
-
-local lazy = require("lazy")
-
-lazy.setup({
-	spec = "plugins", -- getting plugin specs from /lua/plugins
+-- lazy.nvim setup. Every spec under lua/plugins is lazy by default: a spec without event/cmd/keys/ft only
+-- loads when another plugin requires it or lists it as a dependency, so new specs need an explicit trigger
+-- (or lazy = false).
+require("lazy").setup({
+	spec = { { import = "plugins" } },
 	defaults = { lazy = true },
-	-- Configure any other settings here. See the documentation for more details.
-	-- colorscheme that will be used when installing plugins.
-	install = { colorscheme = { "habamax" } },
-	-- automatically check for plugin updates
+	install = { colorscheme = { "tokyonight-storm" } },
 	checker = { enabled = true },
 	rocks = { enabled = false },
 	performance = {
