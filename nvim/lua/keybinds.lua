@@ -13,9 +13,6 @@ vim.keymap.set({ "n", "v" }, "<leader>ca", vim.lsp.buf.code_action, { desc = "LS
 vim.keymap.set("n", "<leader>gd", vim.lsp.buf.definition, { desc = "LSP Go to Definition" })
 vim.keymap.set("n", "<leader>gr", vim.lsp.buf.references, { desc = "LSP Go to References" })
 
--- tabby bindings
-vim.g.tabby_keybinding_accept = "<C-l>"
-
 -- tabbing keybinds
 vim.keymap.set("n", "<leader>n", ":new | only<CR>", { noremap = true, silent = true, desc = "New buffer only" })
 vim.keymap.set("n", "<leader>tn", ":tabnew<CR>", { noremap = true, silent = true, desc = "New tab" })
