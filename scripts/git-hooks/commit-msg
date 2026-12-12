@@ -1,0 +1,58 @@
+#!/bin/sh
+# commit-msg hook: normalizes the message in place, then rejects what it cannot normalize.
+# Enable per clone: git config core.hooksPath scripts/git-hooks
+#
+# House format (matches the history since the vim-opts/which-key commits):
+#   type(scope): imperative subject, <= 72 chars, no trailing period
+#   <blank>
+#   * one bullet per line, no wrap, no trailing period
+#   [<blank> Trailer-Key: value ...]
+# Normalization is idempotent: "-"/"+" markers become "*", indented continuation lines join their bullet,
+# blank lines between bullets and trailing whitespace go. Comment lines (#) and everything below the
+# scissors line are kept verbatim after the message; git strips them afterwards.
+set -eu
+msg=$1
+tmp=$msg.fmt.$$
+trap 'rm -f "$tmp"' EXIT
+
+awk '
+function flush() {
+	if (cur == "") return
+	if (cur ~ /[^.]\.$/) cur = substr(cur, 1, length(cur) - 1)
+	body[++n] = cur
+	cur = ""
+}
+scissors || /^# -+ >8 -+$/ { scissors = 1; tail = tail $0 "\n"; next }
+/^#/ { tail = tail $0 "\n"; next }
+{ sub(/[ \t]+$/, "") }
+subject == "" { if ($0 != "") subject = $0; next }
+/^[-*+][ \t]+/ { flush(); sub(/^[-*+][ \t]+/, ""); cur = "* " $0; next }
+/^[ \t]+[^ \t]/ && cur != "" { sub(/^[ \t]+/, ""); cur = cur " " $0; next }
+/^$/ { flush(); if (n && body[n] != "" && body[n] !~ /^\* /) body[++n] = ""; next }
+{ flush(); if (n && body[n] ~ /^\* / && $0 ~ /^[A-Za-z0-9-]+: /) body[++n] = ""; body[++n] = $0 }
+END {
+	flush()
+	while (n && body[n] == "") n--
+	printf "%s\n", subject
+	if (n) printf "\n"
+	for (i = 1; i <= n; i++) printf "%s\n", body[i]
+	printf "%s", tail
+}' "$msg" >"$tmp"
+cat "$tmp" >"$msg"
+
+awk '
+function fail(why) { printf "commit-msg: %s\n  %s\n", why, $0 >"/dev/stderr"; bad = 1 }
+/^# -+ >8 -+$/ { exit }
+/^#/ { next }
+NR == 1 {
+	if ($0 ~ /^(Merge|Revert|fixup!|squash!|amend!) /) { skip = 1; exit }
+	if ($0 !~ /^(build|chore|ci|docs|feat|fix|perf|refactor|revert|style|test)(\([a-z0-9._\/-]+\))?!?: [^ ]/)
+		fail("subject must be type(scope): description")
+	if (length($0) > 72) fail("subject longer than 72 characters")
+	if ($0 ~ /\.$/) fail("subject ends with a period")
+	next
+}
+NR == 2 && $0 != "" { fail("second line must be blank") }
+NR > 2 && $0 != "" && $0 !~ /^\* [^ ]/ && $0 !~ /^[A-Za-z0-9-]+: / { fail("body lines must be \"* \" bullets or trailers") }
+index($0, "—") { fail("em dash") }
+END { exit bad }' "$msg"
