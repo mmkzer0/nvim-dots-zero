@@ -46,10 +46,9 @@ return {
 			vim.lsp.config("*", { capabilities = cmp_caps }) -- wildcard applies to every server
 
 			-- Per-server tweaks / overrides (optional)
-			vim.lsp.config("asm_lsp", {
-				-- widen filetype detection if you want
-				filetypes = { "asm", "nasm", "gas", "s", "S" },
-			})
+			-- Real filetypes only ("s"/"S"/"gas" never occur); ca65 comes from filetype.lua and is an
+			-- asm-lsp assembler (select it with assembler = "ca65" in .asm-lsp.toml).
+			vim.lsp.config("asm_lsp", { filetypes = { "asm", "ca65", "masm", "nasm", "vmasm" } })
 
 			vim.lsp.config("lua_ls", {
 				settings = {
