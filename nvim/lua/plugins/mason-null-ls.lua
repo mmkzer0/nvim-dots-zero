@@ -1,6 +1,7 @@
--- Non-LSP tools. mason-null-ls installs every binary below; none-ls exposes only the linters as an LSP
--- source. Formatters (shfmt, black, isort, stylua, biome, prettierd, jq) are run by conform.lua, which finds
--- them through the mason bin dir prepended to PATH in init.lua.
+-- Non-LSP tools. mason-null-ls installs every binary below; none-ls exposes hadolint as an LSP source.
+-- rubocop, biome and stylua also ship LSP modes that mason-lspconfig enables automatically, so rubocop
+-- diagnostics come from its own server. Formatters run through conform.lua, which finds them via the mason
+-- bin dir prepended to PATH in init.lua.
 return {
 	"jay-babu/mason-null-ls.nvim",
 	event = "BufReadPre",
@@ -9,8 +10,7 @@ return {
 		{
 			"nvimtools/none-ls.nvim",
 			opts = function()
-				local diagnostics = require("null-ls").builtins.diagnostics
-				return { sources = { diagnostics.hadolint, diagnostics.rubocop } }
+				return { sources = { require("null-ls").builtins.diagnostics.hadolint } }
 			end,
 		},
 	},
