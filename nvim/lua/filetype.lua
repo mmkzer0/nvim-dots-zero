@@ -16,7 +16,7 @@ local dialects = {
 	-- Add more dialects here (arm64, x86, etc.)
 }
 
-local function detect_asm_dialect(bufnr)
+local function detect_asm_dialect(path, bufnr)
 	-- Default bufnr to current if not provided
 	bufnr = bufnr or 0
 
@@ -32,17 +32,13 @@ local function detect_asm_dialect(bufnr)
 		end
 	end
 
-	-- Fallback to generic assembly
-	return "asm"
+	-- Defer to Neovim's detection (b:asmsyntax, asmsyntax= hints, g:asmsyntax)
+	return require("vim.filetype.detect").asm(path, bufnr)
 end
 
 vim.filetype.add({
 	extension = {
-		s = function(path, bufnr)
-			return detect_asm_dialect(bufnr)
-		end,
-		asm = function(path, bufnr)
-			return detect_asm_dialect(bufnr)
-		end,
+		s = detect_asm_dialect,
+		asm = detect_asm_dialect,
 	},
 })
