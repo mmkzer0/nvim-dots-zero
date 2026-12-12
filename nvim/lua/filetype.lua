@@ -1,6 +1,7 @@
--- nvim/lua/filetype.lua
--- Extensible assembly dialect identification
-
+-- Assembly dialect detection for *.s and *.asm.
+-- Neovim's detect.asm (asmsyntax hints, b:/g:asmsyntax) has no ca65 rule, so cc65 6502 sources would open
+-- as "asm". The first 100 lines are scanned for dialect-only directives; without a match the builtin decides.
+-- To add a dialect, append { name = <filetype>, markers = { <Lua patterns> } }; first match wins.
 local dialects = {
 	{
 		name = "ca65",
@@ -13,32 +14,19 @@ local dialects = {
 			"^%s*%.forceimport",
 		},
 	},
-	-- Add more dialects here (arm64, x86, etc.)
 }
 
-local function detect_asm_dialect(path, bufnr)
-	-- Default bufnr to current if not provided
-	bufnr = bufnr or 0
-
-	-- Read first 100 lines for identification markers
-	local lines = vim.api.nvim_buf_get_lines(bufnr, 0, 100, false)
-	for _, line in ipairs(lines) do
+local function detect(path, bufnr)
+	for _, line in ipairs(vim.api.nvim_buf_get_lines(bufnr, 0, 100, false)) do
 		for _, dialect in ipairs(dialects) do
-			for _, pat in ipairs(dialect.markers) do
-				if line:match(pat) then
+			for _, pattern in ipairs(dialect.markers) do
+				if line:find(pattern) then
 					return dialect.name
 				end
 			end
 		end
 	end
-
-	-- Defer to Neovim's detection (b:asmsyntax, asmsyntax= hints, g:asmsyntax)
 	return require("vim.filetype.detect").asm(path, bufnr)
 end
 
-vim.filetype.add({
-	extension = {
-		s = detect_asm_dialect,
-		asm = detect_asm_dialect,
-	},
-})
+vim.filetype.add({ extension = { s = detect, asm = detect } })
