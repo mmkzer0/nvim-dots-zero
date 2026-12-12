@@ -35,7 +35,7 @@ return {
 			-- nvim-cmp completion capabilities for every server.
 			vim.lsp.config("*", { capabilities = require("cmp_nvim_lsp").default_capabilities() })
 
-			-- Real filetypes only ("s"/"S"/"gas" never occur); ca65 comes from filetype.lua and is an
+			-- Real filetypes only ("s"/"S"/"gas" never occur); ca65 comes from config/filetype.lua and is an
 			-- asm-lsp assembler (select it with assembler = "ca65" in .asm-lsp.toml).
 			vim.lsp.config("asm_lsp", { filetypes = { "asm", "ca65", "masm", "nasm", "vmasm" } })
 

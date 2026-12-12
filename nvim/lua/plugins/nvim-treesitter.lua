@@ -6,7 +6,7 @@ return {
 	lazy = false,
 	build = ":TSUpdate",
 	config = function()
-		-- ca65 (6502 assembler, see filetype.lua) is not in nvim-treesitter's registry. The parsers
+		-- ca65 (6502 assembler, see config/filetype.lua) is not in nvim-treesitter's registry. The parsers
 		-- table is rebuilt before every install/update and then fires User TSUpdate.
 		vim.api.nvim_create_autocmd("User", {
 			pattern = "TSUpdate",

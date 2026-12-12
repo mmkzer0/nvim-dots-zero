@@ -1,8 +1,8 @@
--- Entry point. Order matters: leader keys (vim-opts) before lazy.nvim builds key specs, filetype rules before
--- the first buffer, and mason's bin dir on PATH before conform/none-ls resolve tool binaries, because
--- mason.nvim itself only loads on demand.
-require("vim-opts")
-require("filetype")
+-- Entry point; core modules live in lua/config, plugin specs in lua/plugins. Order matters: leader keys
+-- (options) before lazy.nvim parses key specs, filetype rules before the first buffer, and mason's bin dir on
+-- PATH before conform/none-ls resolve tool binaries, because mason.nvim itself only loads on demand.
+require("config.options")
+require("config.filetype")
 vim.env.PATH = vim.fn.stdpath("data") .. "/mason/bin:" .. vim.env.PATH
 
 local lazypath = vim.fn.stdpath("data") .. "/lazy/lazy.nvim"
@@ -27,7 +27,6 @@ if not vim.uv.fs_stat(lazypath) then
 end
 vim.opt.rtp:prepend(lazypath)
 
-require("plugin")
-require("keybinds")
-require("lsplog")
-require("diagnostics")
+require("config.lazy")
+require("config.keymaps")
+require("config.lsp")
