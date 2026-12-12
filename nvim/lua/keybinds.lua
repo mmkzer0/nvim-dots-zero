@@ -4,9 +4,6 @@
 
 -- telescope bindings are managed in nvim/lua/plugins/telescope.lua
 
--- neo-tree bind
-vim.keymap.set("n", "<C-t>", ":Neotree filesystem reveal left<CR>", { desc = "NeoTree Reveal" })
-
 -- lsp bindings
 vim.keymap.set("n", "K", vim.lsp.buf.hover, { desc = "LSP Hover" })
 vim.keymap.set({ "n", "v" }, "<leader>ca", vim.lsp.buf.code_action, { desc = "LSP Code Action" })
