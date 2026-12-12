@@ -6,12 +6,11 @@ return {
 	cmd = "ConformInfo",
 	opts = {
 		notify_on_error = false,
+		default_format_opts = { lsp_format = "fallback" },
 		format_on_save = function(buf)
-			local skip = { "sql" }
-			if vim.tbl_contains(skip, vim.bo[buf].filetype) then
-				return
+			if vim.bo[buf].filetype ~= "sql" then
+				return {}
 			end
-			return { lsp_fallback = true, timeout_ms = 1000 }
 		end,
 		formatters_by_ft = {
 			lua = { "stylua" },
