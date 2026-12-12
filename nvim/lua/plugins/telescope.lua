@@ -3,7 +3,7 @@
 return {
 	{
 		"nvim-telescope/telescope.nvim",
-		tag = "0.1.8",
+		version = "*",
 		cmd = "Telescope",
 		keys = {
 			{
@@ -44,7 +44,6 @@ return {
 		},
 		dependencies = {
 			"nvim-lua/plenary.nvim",
-			"nvim-treesitter/nvim-treesitter",
 			"nvim-telescope/telescope-ui-select.nvim",
 		},
 		config = function()
