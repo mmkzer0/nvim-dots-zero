@@ -56,7 +56,7 @@ Every spec is lazy (`defaults.lazy = true`), so a new spec needs a trigger (`eve
 
 ## Contributing
 
-Lua is formatted with StyLua (`stylua nvim`). Commit messages follow `type(scope): subject` with `* ` bullets; `scripts/git-hooks/commit-msg` normalizes and checks them. Enable it once per clone:
+Lua is formatted with StyLua (`stylua nvim`). Commit messages follow `type(scope): subject` with `* ` bullets wrapped at 72 characters (two-space hanging indent); `scripts/git-hooks/commit-msg` normalizes and checks them. Enable it once per clone:
 
 ```bash
 git config core.hooksPath scripts/git-hooks
