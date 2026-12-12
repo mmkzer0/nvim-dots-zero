@@ -1,19 +1,11 @@
--- tokyonight theme
-
+-- Active colorscheme, loaded before every other plugin. transparent clears Normal/SignColumn/... backgrounds.
 return {
 	"folke/tokyonight.nvim",
 	lazy = false,
 	priority = 1000,
-	config = function()
-		require("tokyonight").setup({
-			-- use the storm style
-			style = "storm",
-			transparent = true,
-			terminal_colors = true,
-		})
-		vim.cmd([[colorscheme tokyonight-storm]])
-		vim.cmd([[
-      hi Normal guibg=none ctermbg=none
-            ]])
+	opts = { transparent = true },
+	config = function(_, opts)
+		require("tokyonight").setup(opts)
+		vim.cmd.colorscheme("tokyonight-storm")
 	end,
 }
